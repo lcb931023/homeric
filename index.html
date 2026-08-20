@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homeric · Ὁμηρικά — Iliad & Odyssey, word by word</title>
+<meta name="description" content="Read the Iliad and the Odyssey in Greek with a gloss under every word and Murray's translation alongside.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2ECE0;
+  --paper-2:#E8E0CF;
+  --ink:#1F1B17;
+  --rule:#CEC4B0;
+  --sea:#24536F;
+  --clay:#A3462D;
+  --muted:#6E665A;
+  --alarm:#A5372B;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#171A1E;
+    --paper-2:#20252B;
+    --ink:#E8E1D3;
+    --rule:#3A4049;
+    --sea:#8BBBD6;
+    --clay:#E0907A;
+    --muted:#9A958A;
+    --alarm:#E07A6A;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{
+  font-family:"EB Garamond",Georgia,serif;
+  padding:40px 24px 40px;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1240px;margin:0 auto}
+a{color:var(--sea)}
+
+/* masthead: the title is itself a gloss stack */
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px 40px;
+  border-bottom:1px solid var(--rule);padding-bottom:22px;margin-bottom:22px}
+.title{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px}
+.title .ro{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.24em;color:var(--sea)}
+.title .gr{font-family:"GFS Didot","EB Garamond",serif;font-size:clamp(36px,6vw,52px);line-height:1;letter-spacing:.02em}
+.title .en{font-family:"IBM Plex Sans",sans-serif;font-size:12.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--clay)}
+.sub{font-size:15px;line-height:1.6;color:var(--muted);max-width:34em;margin:0}
+
+/* controls: sticky, with the reading-progress bar along its bottom edge */
+nav{position:sticky;top:0;z-index:10;background:var(--paper);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;
+  padding:10px 0 12px;margin-bottom:22px;border-bottom:1px solid var(--rule)}
+nav .prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:transparent}
+nav .prog i{display:block;height:100%;width:0;background:var(--sea);transition:width .15s linear}
+.seg{display:inline-flex;border:1px solid var(--rule)}
+.pick{display:inline-flex;gap:8px}
+.seg button{border:0;border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:0}
+button,select{
+  font:inherit;font-family:"IBM Plex Sans",sans-serif;font-size:12.5px;letter-spacing:.06em;padding:8px 14px;
+  border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer;border-radius:0;
+}
+button:hover{background:var(--paper-2)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+select{padding-right:28px;appearance:none;
+  background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236E665A'/%3E%3C/svg%3E") no-repeat right 10px center}
+.spacer{flex:1}
+.meta{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;color:var(--muted);white-space:nowrap}
+.meta b{font-weight:500;color:var(--ink)}
+@media(max-width:600px){nav{gap:6px 8px}button,select{padding:7px 10px;font-size:12px}}
+
+/* the sheet */
+#sheet{min-height:40vh}
+.block{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px 44px;
+  padding:18px 0 10px;border-top:1px solid var(--rule)}
+.block:first-child{border-top:0;padding-top:0}
+#sheet.no-en .block{grid-template-columns:1fr}
+#sheet.no-en .en{display:none}
+@media(max-width:860px){.block{grid-template-columns:1fr;gap:4px}.en{padding-bottom:10px}}
+
+.line{display:grid;grid-template-columns:34px 1fr;align-items:baseline;margin:0 0 6px;scroll-margin-top:calc(var(--navh, 60px) + 14px)}
+.ln{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);letter-spacing:.05em;padding-top:9px;user-select:none}
+.ribbon{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 10px}
+.tok{display:inline-flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;
+  padding:0 2px;margin:0 0 8px;cursor:pointer;text-align:center;color:inherit;letter-spacing:normal;vertical-align:top}
+.tok:hover{background:none}
+.tok .gr{font-family:"GFS Didot","EB Garamond",serif;font-size:clamp(22px,2.6vw,27px);line-height:1.2;
+  padding:0 1px 5px;white-space:nowrap;box-shadow:inset 0 -1px 0 var(--rule);display:inline-flex;align-items:baseline}
+.tok .pn{color:var(--muted);margin-left:1px}
+.tok .gl{font-family:"IBM Plex Sans",sans-serif;font-size:11.5px;line-height:1.25;color:var(--clay);padding-top:4px;max-width:11em;
+  transition:filter .18s,opacity .18s;text-wrap:balance}
+.tok .gl:empty::before{content:"—";color:var(--rule)}
+.tok .mo{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.04em;color:var(--sea);opacity:.85;display:none}
+#sheet.morph .tok .mo{display:block}
+.tok:hover .gr,.tok:focus-visible .gr{box-shadow:inset 0 -2px 0 var(--sea)}
+.tok:focus-visible{outline:1px dashed var(--sea);outline-offset:3px}
+.tok.on .gr{box-shadow:inset 0 -2px 0 var(--clay)}
+.tok.same .gr{background:var(--paper-2)}
+#sheet.hide-gl .tok .gl{filter:blur(4.5px);opacity:.45}
+#sheet.hide-gl .tok:hover .gl,#sheet.hide-gl .tok:focus-within .gl{filter:none;opacity:1}
+.pre{font-family:"GFS Didot",serif;font-size:24px;color:var(--muted);align-self:flex-start;padding-top:1px}
+
+.en{font-size:17.5px;line-height:1.62;color:var(--ink)}
+.en .range{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;color:var(--muted);display:block;margin:6px 0 4px}
+.en p{margin:0 0 .7em}
+.en p:first-of-type{text-indent:0}
+.en p + p{text-indent:1.4em}
+@media(min-width:861px){.en{position:sticky;top:72px;max-height:calc(100vh - 86px);overflow:auto;padding-right:4px}}
+
+.state{font-family:"IBM Plex Sans",sans-serif;font-size:13px;color:var(--muted);padding:30px 0}
+.state.alarm{color:var(--alarm)}
+
+/* word dock */
+#dock{position:sticky;bottom:0;margin-top:26px;background:var(--paper-2);border-top:1px solid var(--rule);
+  padding:12px 16px 13px;display:none;gap:4px 26px;flex-wrap:wrap;align-items:baseline}
+#dock.show{display:flex}
+#dock .k{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-right:8px}
+#dock .v{font-size:17px}
+#dock .v.gr{font-family:"GFS Didot",serif;font-size:21px}
+#dock .v.gl{font-family:"IBM Plex Sans",sans-serif;font-size:14px;color:var(--clay)}
+#dock .v.mo{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--sea)}
+#dock .def{flex-basis:100%;font-size:14.5px;line-height:1.55;color:var(--ink)}
+#dock .def .k{margin-right:10px}
+#dock .links{font-family:"IBM Plex Sans",sans-serif;font-size:12px;margin-left:auto}
+#dock .links a{margin-left:14px}
+
+/* parsing markers explain themselves on hover */
+abbr[data-tip]{text-decoration:none;cursor:help;position:relative}
+abbr[data-tip]:hover::after,abbr[data-tip]:focus::after{content:attr(data-tip);position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);
+  background:var(--ink);color:var(--paper);font:11px/1.3 "IBM Plex Sans",sans-serif;letter-spacing:.02em;padding:4px 8px;
+  white-space:nowrap;z-index:20;pointer-events:none;border-radius:2px}
+
+/* about */
+dialog{background:var(--paper);color:var(--ink);border:1px solid var(--rule);max-width:min(640px,calc(100vw - 32px));padding:28px 30px 24px;
+  font-size:15px;line-height:1.65}
+dialog::backdrop{background:rgba(20,18,16,.45)}
+dialog h2{font-family:"GFS Didot",serif;font-weight:400;font-size:30px;margin:0 0 14px;letter-spacing:.02em}
+dialog h3{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:20px 0 6px;font-weight:500}
+dialog p{margin:0 0 .6em}
+dialog .x{position:absolute;right:8px;top:8px;border:0;padding:4px 10px;font-size:18px;color:var(--muted)}
+dialog kbd{font-family:"IBM Plex Mono",monospace;font-size:12px;border:1px solid var(--rule);padding:0 5px;border-radius:2px}
+
+@media (prefers-reduced-motion: no-preference){
+  .block{animation:in .35s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
+@media(max-width:520px){body{padding:26px 14px}.ribbon{gap:0 7px}.tok .gl{font-size:10.5px}.line{grid-template-columns:26px 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="title">
+    <span class="ro">HOMĒRIKÁ</span>
+    <span class="gr">Ὁμηρικά</span>
+    <span class="en">Homeric</span>
+  </div>
+  <p class="sub">
+    The <i>Iliad</i> and the <i>Odyssey</i> in Greek, a gloss under every word and A.&thinsp;T. Murray's
+    translation alongside. Tap a word for its lemma, parsing and dictionary entry.
+  </p>
+</header>
+
+<nav>
+  <div class="seg" id="work">
+    <button data-work="iliad">Ἰλιάς · Iliad</button>
+    <button data-work="odyssey">Ὀδύσσεια · Odyssey</button>
+  </div>
+  <span class="pick">
+    <button id="prev" title="Previous book (←)">‹</button>
+    <select id="book" aria-label="Book"></select>
+    <button id="next" title="Next book (→)">›</button>
+  </span>
+  <span class="meta" id="where"></span>
+  <span class="spacer"></span>
+  <button id="tgl" aria-pressed="false" title="Blur the glosses; hover a word to peek">Hide glosses</button>
+  <button id="tmo" aria-pressed="false" title="Show case, number, tense… under each word">Parsing</button>
+  <button id="ten" aria-pressed="true">Translation</button>
+  <button id="tab" title="Sources, licenses, how to read">About</button>
+  <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+</nav>
+
+<section id="sheet"><p class="state">Loading…</p></section>
+<div id="dock"></div>
+
+<dialog id="about" aria-labelledby="about-h">
+  <button class="x" id="about-x" aria-label="Close">×</button>
+  <h2 id="about-h">Ὁμηρικά · Homeric</h2>
+  <p>The <i>Iliad</i> and the <i>Odyssey</i> in Greek, with a gloss under every word and A.&thinsp;T. Murray's translation
+    beside each five-line block. Tap a word for its lemma, full parsing and dictionary entries; every other occurrence of
+    that lemma on the page lights up.</p>
+  <h3>Reading</h3>
+  <p><b>Hide glosses</b> blurs the English under the Greek so you can test yourself — hover a word to peek.
+    <b>Parsing</b> adds case, number, gender, tense, mood and voice under each word; hover any marker for its meaning.
+    <kbd>←</kbd> <kbd>→</kbd> move between books. The address bar always points at the line you are on, so a link or a reload brings you back.</p>
+  <h3>Sources</h3>
+  <p><b>Greek text</b>: <i>Homeri Opera</i>, ed. D.&thinsp;B. Monro &amp; T.&thinsp;W. Allen (Oxford, 1920), via the
+    <a href="https://github.com/PerseusDL/canonical-greekLit">Perseus Digital Library</a>, CC&nbsp;BY-SA&nbsp;4.0.
+    <b>Translation</b>: A.&thinsp;T. Murray, Loeb Classical Library (<i>Odyssey</i> 1919, <i>Iliad</i> 1924), via Perseus, CC&nbsp;BY-SA&nbsp;4.0.</p>
+  <p><b>Lemmas &amp; parsing</b>: <a href="https://github.com/PerseusDL/treebank_data">Ancient Greek Dependency Treebank</a> 2.1 (Perseus / Leipzig), CC&nbsp;BY-SA&nbsp;3.0&nbsp;US.
+    <b>Glosses</b>: hand-curated for the commonest words, otherwise shortened from Autenrieth's <i>Homeric Dictionary</i> (1891) and the
+    <i>Intermediate Liddell–Scott</i> (1889), digitized by Perseus (CC&nbsp;BY-SA&nbsp;3.0&nbsp;US) and packaged by <a href="https://alpheios.net">Alpheios</a>.</p>
+  <h3>License</h3>
+  <p>Everything is looked up locally — no API calls. The compiled data in this repo is CC&nbsp;BY-SA&nbsp;4.0; the code is MIT.
+    Source · <a href="#" id="repo">GitHub</a></p>
+
+</dialog>
+
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const LS = { pos:'homeric.pos', gl:'homeric.hideGlosses', mo:'homeric.morph', en:'homeric.translation' };
+const WORKS = { iliad:'Ἰλιάς', odyssey:'Ὀδύσσεια' };
+const LETTERS = { iliad:'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ', odyssey:'αβγδεζηθικλμνξοπρστυφχψω' };
+
+// AGDT 9-slot postag: pos person number tense mood voice gender case degree
+const POS = {n:'noun',v:'verb',a:'adjective',d:'adverb',l:'article',g:'particle',c:'conjunction',r:'preposition',
+  p:'pronoun',m:'numeral',i:'interjection',e:'exclamation',u:'punctuation',x:'other'};
+const SLOT = [  // code -> [marker, meaning]
+  null,
+  {1:['1','1st person'],2:['2','2nd person'],3:['3','3rd person']},
+  {s:['sg','singular'],p:['pl','plural'],d:['dual','dual']},
+  {p:['pres','present'],i:['impf','imperfect'],r:['perf','perfect'],l:['plpf','pluperfect'],t:['fut.pf','future perfect'],f:['fut','future'],a:['aor','aorist']},
+  {i:['ind','indicative'],s:['subj','subjunctive'],o:['opt','optative'],n:['inf','infinitive'],m:['impv','imperative'],p:['ptcp','participle']},
+  {a:['act','active voice'],p:['pass','passive voice'],m:['mid','middle voice'],e:['mid/pass','middle or passive voice']},
+  {m:['m','masculine'],f:['f','feminine'],n:['n','neuter']},
+  {n:['nom','nominative'],g:['gen','genitive'],d:['dat','dative'],a:['acc','accusative'],v:['voc','vocative'],l:['loc','locative']},
+  {c:['compar','comparative'],s:['superl','superlative']}
+];
+function parse(tag){  // -> [[marker, meaning], …]
+  if (!tag || tag.length < 9) return [];
+  const f = i => SLOT[i][tag[i]];
+  const out = [];
+  if (tag[0] === 'v'){
+    if (f(1) && f(2)) out.push([f(1)[0] + f(2)[0], f(1)[1] + ' ' + f(2)[1]]); else if (f(2)) out.push(f(2));
+    out.push(f(3), f(4), f(5));
+    if (f(4) && f(4)[0] === 'ptcp') out.push(f(7), f(6));
+  } else {
+    out.push(f(7), f(2), f(6), f(8));
+  }
+  return out.filter(Boolean);
+}
+const markers = (tag, sep=' ') => parse(tag).map(([a, f]) => `<abbr data-tip="${esc(f)}">${esc(a)}</abbr>`).join(sep);
+const posName = tag => tag.split(' ').map(t => POS[t[0]] || '').filter(Boolean).join(' + ');
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let DICT = null, INDEX = null, book = null, active = null;
+let state = { work:'iliad', n:1 };
+
+const entry = (lemma, tag) => DICT[lemma + '|' + (tag||'')[0]] || DICT[lemma] || ['', '', ''];
+
+async function loadStatic(){
+  const [d, i] = await Promise.all([fetch('data/dict.json'), fetch('data/index.json')]);
+  DICT = await d.json(); INDEX = await i.json();
+}
+
+function render(){
+  const sheet = $('#sheet');
+  sheet.innerHTML = book.blocks.map(b => {
+    const lines = b.lines.map(l => {
+      const toks = l.t.map((t, k) => {
+        const e = entry(t[1], t[2]);
+        return `<button class="tok" data-id="${l.n}-${k}" data-lemma="${esc(t[1])}">
+          <span class="gr">${esc(t[0])}${t[3] ? `<span class="pn">${esc(t[3])}</span>` : ''}</span>
+          <span class="gl">${esc(e[0])}</span>
+          <span class="mo">${markers(t[2])}</span></button>`;
+      }).join('');
+      const num = (l.n % 5 === 0 || l.n === 1) ? l.n : '';
+      return `<div class="line" id="l-${l.n}"><span class="ln">${num}</span><div class="ribbon">` +
+        (l.pre ? `<span class="pre">${esc(l.pre)}</span>` : '') + toks + '</div></div>';
+    }).join('');
+    const en = b.en.split('\n').map(p => `<p>${esc(p)}</p>`).join('');
+    return `<section class="block"><div class="grc">${lines}</div>` +
+      `<div class="en"><span class="range">${b.from}${b.to > b.from ? '–' + b.to : ''}</span>${en}</div></section>`;
+  }).join('');
+  LINES = Array.from(sheet.querySelectorAll('.line'));
+  LAST = book.blocks.at(-1).lines.at(-1).n;
+  progress();
+}
+
+// reading position: the first verse below the sticky nav, found by bisecting the rendered lines
+let LINES = [], LAST = 0, progTimer = null;
+function progress(){
+  if (!LINES.length) return;
+  const top = $('nav').getBoundingClientRect().bottom + 4;
+  document.documentElement.style.setProperty('--navh', $('nav').offsetHeight + 'px');
+  let lo = 0, hi = LINES.length - 1;
+  while (lo < hi){ const mid = (lo + hi) >> 1; if (LINES[mid].getBoundingClientRect().bottom < top) lo = mid + 1; else hi = mid; }
+  const atEnd = window.innerHeight + window.scrollY >= document.body.offsetHeight - 2;
+  const n = atEnd ? LAST : +LINES[lo].id.slice(2);
+  $('#where').innerHTML = `line <b>${n}</b> / ${LAST}`;
+  $('#prog').style.width = (100 * n / LAST) + '%';
+  clearTimeout(progTimer);
+  progTimer = setTimeout(() => {
+    const pos = `${state.work}/${state.n}/${n}`;
+    history.replaceState(null, '', '#' + pos);
+    localStorage.setItem(LS.pos, pos);
+  }, 300);
+}
+let ticking = false;
+window.addEventListener('scroll', () => { if (!ticking){ ticking = true; requestAnimationFrame(() => { progress(); ticking = false; }); } }, { passive:true });
+window.addEventListener('resize', progress);
+
+function showTok(btn){
+  const [n, k] = btn.dataset.id.split('-').map(Number);
+  const line = book.blocks.flatMap(b => b.lines).find(l => l.n === n);
+  const t = line.t[k], e = entry(t[1], t[2]);
+  document.querySelectorAll('.tok.on,.tok.same').forEach(x => x.classList.remove('on','same'));
+  if (t[1]) document.querySelectorAll(`.tok[data-lemma="${CSS.escape(t[1])}"]`).forEach(x => x.classList.add('same'));
+  btn.classList.add('on');
+  const q = encodeURIComponent(t[0].replace(/[ʼ’]/g, ''));
+  const lem = encodeURIComponent(t[1].split(' ')[0]);
+  $('#dock').className = 'show';
+  $('#dock').innerHTML =
+    `<span><span class="k">${WORKS[state.work]} ${state.n}.${n}</span><span class="v gr">${esc(t[0])}</span></span>` +
+    (t[1] ? `<span><span class="k">lemma</span><span class="v gr">${esc(t[1])}</span></span>` : '') +
+    `<span><span class="k">gloss</span><span class="v gl">${esc(e[0] || '—')}</span></span>` +
+    (t[2] ? `<span><span class="k">${esc(posName(t[2]))}</span><span class="v mo">${markers(t[2], ' · ')}</span></span>` : '') +
+    `<span class="links"><a href="https://logeion.uchicago.edu/${lem}" target="_blank" rel="noopener">Logeion</a>` +
+    `<a href="https://www.perseus.tufts.edu/hopper/morph?l=${q}&la=greek" target="_blank" rel="noopener">Perseus</a></span>` +
+    (e[1] ? `<span class="def"><span class="k">Autenrieth</span>${esc(e[1])}</span>` : '') +
+    (e[2] ? `<span class="def"><span class="k">Middle Liddell</span>${esc(e[2])}</span>` : '');
+}
+
+async function go(work, n, line){
+  if (!WORKS[work]) work = 'iliad';
+  n = Math.min(24, Math.max(1, n|0 || 1));
+  state = { work, n };
+  location.hash = `${work}/${n}` + (line ? `/${line}` : '');
+  localStorage.setItem(LS.pos, location.hash.slice(1));
+  document.querySelectorAll('#work button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.work === work)));
+  $('#book').innerHTML = Array.from({length:24}, (_, i) =>
+    `<option value="${i+1}"${i+1 === n ? ' selected' : ''}>${LETTERS[work][i]} · Book ${i+1}</option>`).join('');
+  $('#prev').disabled = n === 1; $('#next').disabled = n === 24;
+  document.title = `${WORKS[work]} ${LETTERS[work][n-1]} · Homeric`;
+  $('#dock').className = ''; $('#sheet').innerHTML = '<p class="state">Loading…</p>';
+  try {
+    if (!DICT) await loadStatic();
+    const res = await fetch(`data/${work}/${n}.json`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    book = await res.json();
+    if (state.work !== work || state.n !== n) return;
+    render();
+    const target = line ? document.getElementById('l-' + line) : null;
+    if (target) target.scrollIntoView({ block:'start' }); else window.scrollTo(0, 0);
+  } catch (e) {
+    $('#sheet').innerHTML = `<p class="state alarm">Could not load ${WORKS[work]} ${n}: ${esc(e.message)}. ` +
+      `If you opened index.html directly, serve the folder instead (python3 -m http.server).</p>`;
+  }
+}
+
+function fromHash(){
+  const [work, n, line] = (location.hash.slice(1) || localStorage.getItem(LS.pos) || 'iliad/1').split('/');
+  return [work, +n || 1, +line || 0];
+}
+
+// toggles, remembered
+const toggles = [['#tgl', LS.gl, 'hide-gl', false], ['#tmo', LS.mo, 'morph', false], ['#ten', LS.en, '', true]];
+toggles.forEach(([sel, key, cls, on]) => {
+  const btn = $(sel);
+  const apply = v => {  // re-anchor on the current line: these toggles change the height of everything above it
+    const anchor = LINES.length && document.getElementById('l-' + ($('#where b') || {}).textContent);
+    btn.setAttribute('aria-pressed', String(v));
+    if (cls) $('#sheet').classList.toggle(cls, v); else $('#sheet').classList.toggle('no-en', !v);
+    if (anchor) anchor.scrollIntoView({ block:'start' });
+  };
+  const saved = localStorage.getItem(key);
+  apply(saved == null ? on : saved === '1');
+  btn.onclick = () => { const v = btn.getAttribute('aria-pressed') !== 'true'; apply(v); localStorage.setItem(key, v ? '1' : '0'); };
+});
+
+$('#tab').onclick = () => $('#about').showModal();
+$('#about-x').onclick = () => $('#about').close();
+$('#about').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+$('#work').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.work, 1); };
+$('#book').onchange = e => go(state.work, +e.target.value);
+$('#prev').onclick = () => go(state.work, state.n - 1);
+$('#next').onclick = () => go(state.work, state.n + 1);
+$('#sheet').addEventListener('click', e => { const b = e.target.closest('.tok'); if (b) showTok(b); });
+$('#dock').addEventListener('click', e => { if (e.target === e.currentTarget) { e.currentTarget.className = ''; document.querySelectorAll('.tok.on,.tok.same').forEach(x => x.classList.remove('on','same')); } });
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input,select,textarea') || e.metaKey || e.ctrlKey) return;
+  if (e.key === 'ArrowLeft' && state.n > 1) go(state.work, state.n - 1);
+  if (e.key === 'ArrowRight' && state.n < 24) go(state.work, state.n + 1);
+});
+window.addEventListener('hashchange', () => {
+  const [w, n, l] = fromHash();
+  if (w !== state.work || n !== state.n) go(w, n, l);
+  else if (l) document.getElementById('l-' + l)?.scrollIntoView({ block:'start' });
+});
+
+$('#repo').href = 'https://github.com/' + location.hostname.split('.')[0] + location.pathname.replace(/\/$/, '');
+go(...fromHash());
+})();
+</script>
+</body>
+</html>
